@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { SearchBar } from "./navbar-search";
 
 const links = [
+  { href: "/", label: "Home" },
   { href: "/books", label: "Books" },
   { href: "/categories", label: "Categories" },
   { href: "/new-arrivals", label: "New arrivals" },
@@ -26,8 +27,10 @@ function subscribeScroll(callback: () => void) {
   return () => window.removeEventListener("scroll", callback);
 }
 
-const getScrolled = () => window.scrollY > 12;
+const getScrolled = () => window.scrollY > 24;
 const getServerScrolled = () => false;
+
+const spring = { type: "spring", stiffness: 420, damping: 36 } as const;
 
 export function Navbar({ cartCount = 0 }: NavbarProps) {
   const pathname = usePathname();
@@ -45,6 +48,7 @@ export function Navbar({ cartCount = 0 }: NavbarProps) {
   }
 
   function isActive(href: string) {
+    if (href === "/") return pathname === "/";
     return pathname === href || pathname.startsWith(`${href}/`);
   }
 
@@ -55,13 +59,13 @@ export function Navbar({ cartCount = 0 }: NavbarProps) {
         scrolled && "shadow-[0_16px_40px_-24px_rgb(0_0_0/0.65)]",
       )}
     >
-      <div className="glass">
-        <div
-          className={cn(
-            "container-luxe flex items-center justify-between transition-[height] duration-500 ease-out md:grid md:grid-cols-[1fr_auto_1fr]",
-            scrolled ? "h-14" : "h-[4.5rem]",
-          )}
-        >
+      <div
+        className={cn(
+          "glass transition-colors duration-500",
+          scrolled && "bg-background/90",
+        )}
+      >
+        <div className="container-luxe flex h-[4.25rem] items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr]">
           <Link
             href="/"
             className="group inline-flex items-center gap-2.5 justify-self-start"
@@ -77,7 +81,7 @@ export function Navbar({ cartCount = 0 }: NavbarProps) {
 
           <nav
             aria-label="Primary"
-            className="hidden items-center gap-10 md:flex"
+            className="hidden items-center gap-1.5 md:flex"
           >
             {links.map((link) => {
               const current = isActive(link.href);
@@ -87,24 +91,26 @@ export function Navbar({ cartCount = 0 }: NavbarProps) {
                   href={link.href}
                   aria-current={current ? "page" : undefined}
                   className={cn(
-                    "relative whitespace-nowrap py-2 text-sm tracking-wide transition-colors duration-300",
+                    "group relative isolate whitespace-nowrap rounded-[3px] px-4 py-2 text-sm tracking-wide transition-colors duration-300",
                     current
-                      ? "text-gold"
+                      ? "font-medium text-gold"
                       : "text-muted-foreground hover:text-gold",
                   )}
                 >
-                  {link.label}
-                  {current && (
+                  {current ? (
                     <motion.span
-                      layoutId="nav-underline"
-                      className="absolute inset-x-0 -bottom-0.5 h-px bg-gold"
-                      transition={{
-                        type: "spring",
-                        stiffness: 380,
-                        damping: 32,
-                      }}
+                      layoutId="nav-box"
+                      aria-hidden
+                      className="absolute inset-0 -z-10 rounded-[3px] border border-gold/45 bg-gold/10"
+                      transition={spring}
+                    />
+                  ) : (
+                    <span
+                      aria-hidden
+                      className="absolute inset-0 -z-10 rounded-[3px] border border-transparent transition-colors duration-300 group-hover:border-gold/25"
                     />
                   )}
+                  {link.label}
                 </Link>
               );
             })}
@@ -151,45 +157,56 @@ export function Navbar({ cartCount = 0 }: NavbarProps) {
               transition={{ duration: 0.35, ease: "easeOut" }}
               className="overflow-hidden border-t border-border md:hidden"
             >
-              <div className="container-luxe flex flex-col py-2">
-                {links.map((link, i) => (
-                  <motion.div
-                    key={link.href}
-                    initial={{ opacity: 0, x: -12 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.05 * i, duration: 0.3 }}
-                  >
-                    <Link
-                      href={link.href}
-                      onClick={() => setMenuOpen(false)}
-                      className={cn(
-                        "flex items-center justify-between border-b border-border/60 py-4 font-serif text-xl transition-colors hover:text-gold",
-                        isActive(link.href) && "text-gold",
-                      )}
+              <div className="container-luxe flex flex-col gap-2 py-3">
+                {links.map((link, i) => {
+                  const current = isActive(link.href);
+                  return (
+                    <motion.div
+                      key={link.href}
+                      initial={{ opacity: 0, x: -12 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.05 * i, duration: 0.3 }}
                     >
-                      {link.label}
-                      <FiArrowRight className="size-4 text-gold" />
-                    </Link>
-                  </motion.div>
-                ))}
+                      <Link
+                        href={link.href}
+                        aria-current={current ? "page" : undefined}
+                        onClick={() => setMenuOpen(false)}
+                        className={cn(
+                          "flex items-center justify-between rounded-[3px] border px-4 py-3.5 font-serif text-xl transition-colors duration-300",
+                          current
+                            ? "border-gold/45 bg-gold/10 text-gold"
+                            : "border-transparent hover:border-gold/25 hover:text-gold",
+                        )}
+                      >
+                        {link.label}
+                        <FiArrowRight className="size-4 text-gold" />
+                      </Link>
+                    </motion.div>
+                  );
+                })}
               </div>
             </motion.nav>
           )}
         </AnimatePresence>
       </div>
 
-      <div className="relative border-b border-gold/20 bg-background/95">
-        <div
-          className={cn(
-            "container-luxe transition-[padding] duration-500 ease-out",
-            scrolled ? "py-2" : "py-3.5",
-          )}
-        >
+      <div
+        className={cn(
+          "relative border-b transition-colors duration-500",
+          scrolled
+            ? "border-gold/30 bg-background/95"
+            : "border-gold/20 bg-background/95",
+        )}
+      >
+        <div className="container-luxe py-3">
           <SearchBar />
         </div>
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent opacity-60"
+          className={cn(
+            "pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent transition-opacity duration-500",
+            scrolled ? "opacity-100" : "opacity-50",
+          )}
         />
       </div>
     </header>

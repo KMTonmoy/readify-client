@@ -43,13 +43,34 @@
   --animate-fade-in: fade-in 0.8s var(--ease-luxe) both;
 
   @keyframes shimmer {
-    from { background-position: -200% 0; }
-    to   { background-position: 200% 0; }
+    from {
+      background-position: -200% 0;
+    }
+
+    to {
+      background-position: 200% 0;
+    }
   }
+
   @keyframes fade-in {
-    from { opacity: 0; transform: translateY(12px); }
-    to   { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.08),
+  0 16px 36px -16px rgb(0 0 0 / 0.38);
+  --shadow-card-hover: 0 2px 4px rgb(0 0 0 / 0.12),
+  0 32px 64px -24px rgb(0 0 0 / 0.6),
+  0 0 44px -14px rgb(201 164 92 / 0.4);
+  --shadow-book: 0 24px 32px -14px rgb(0 0 0 / 0.55),
+  0 3px 8px rgb(0 0 0 / 0.3);
 }
 
 :root {
@@ -119,23 +140,35 @@
     text-rendering: optimizeLegibility;
   }
 
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     font-family: var(--font-serif);
     font-weight: 500;
     line-height: 1.15;
     letter-spacing: -0.01em;
   }
 
-  h1 { font-size: clamp(2.5rem, 6vw, 5rem); }
-  h2 { font-size: clamp(1.875rem, 4vw, 3rem); }
-  h3 { font-size: clamp(1.25rem, 2vw, 1.625rem); }
+  h1 {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  h2 {
+    font-size: clamp(1.875rem, 4vw, 3rem);
+  }
+
+  h3 {
+    font-size: clamp(1.25rem, 2vw, 1.625rem);
+  }
 
   a {
     color: inherit;
     text-decoration: none;
   }
 
-  img, video {
+  img,
+  video {
     max-width: 100%;
     display: block;
   }
@@ -154,14 +187,23 @@
     outline-offset: 3px;
   }
 
-  ::-webkit-scrollbar { width: 10px; }
-  ::-webkit-scrollbar-track { background: var(--background); }
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--background);
+  }
+
   ::-webkit-scrollbar-thumb {
     background: var(--gold-dark);
     border-radius: 999px;
     border: 2px solid var(--background);
   }
-  ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--gold);
+  }
 }
 
 @layer components {
@@ -171,15 +213,21 @@
     margin-inline: auto;
     padding-inline: 1.25rem;
   }
+
   @media (min-width: 768px) {
-    .container-luxe { padding-inline: 2.5rem; }
+    .container-luxe {
+      padding-inline: 2.5rem;
+    }
   }
 
   .section-luxe {
     padding-block: 5rem;
   }
+
   @media (min-width: 1024px) {
-    .section-luxe { padding-block: 8rem; }
+    .section-luxe {
+      padding-block: 8rem;
+    }
   }
 
   .btn-gold {
@@ -194,10 +242,12 @@
     letter-spacing: 0.04em;
     transition: box-shadow 0.4s var(--ease-luxe), transform 0.4s var(--ease-luxe);
   }
+
   .btn-gold:hover {
     box-shadow: var(--shadow-gold-glow);
     transform: translateY(-2px);
   }
+
   .btn-gold:disabled {
     opacity: 0.5;
     cursor: not-allowed;
@@ -217,6 +267,7 @@
     letter-spacing: 0.04em;
     transition: background-color 0.4s var(--ease-luxe), color 0.4s var(--ease-luxe);
   }
+
   .btn-outline:hover {
     background: var(--gold);
     color: var(--background);
@@ -227,6 +278,7 @@
     border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
     transition: border-color 0.4s var(--ease-luxe), box-shadow 0.4s var(--ease-luxe);
   }
+
   .card-luxe:hover {
     border-color: color-mix(in srgb, var(--gold) 60%, transparent);
     box-shadow: var(--shadow-lift);
@@ -247,7 +299,11 @@
     color: var(--foreground);
     transition: border-color 0.3s var(--ease-luxe);
   }
-  .input-luxe::placeholder { color: var(--muted-foreground); }
+
+  .input-luxe::placeholder {
+    color: var(--muted-foreground);
+  }
+
   .input-luxe:focus {
     outline: none;
     border-color: var(--gold);
@@ -285,12 +341,20 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
-  .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

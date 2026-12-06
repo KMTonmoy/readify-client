@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   AnimatePresence,
+  animate,
   motion,
   useMotionValue,
   useReducedMotion,
@@ -10,16 +12,18 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { FiArrowRight, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { cn } from "@/lib/utils";
 
-const BOOK_W = 270;
-const BOOK_H = 410;
-const BOOK_D = 60;
-const ORBIT_X = 290;
-const ORBIT_Z = 210;
-const STAGE_W = 760;
-const STAGE_H = 620;
+const BOOK_W = 280;
+const BOOK_H = 424;
+const BOOK_D = 62;
+const ORBIT_X = 330;
+const ORBIT_Z = 240;
+const TURN = 40;
+const EDGE = 105;
+const STAGE_W = 1000;
+const STAGE_H = 580;
 const AUTO_MS = 4800;
 
 const pagesVertical =
@@ -28,6 +32,7 @@ const pagesHorizontal =
   "repeating-linear-gradient(0deg, #efe6d2 0px, #efe6d2 2px, #d8ccb0 3px)";
 
 type BookData = {
+  slug: string;
   title: string;
   author: string;
   tagline: string;
@@ -37,11 +42,13 @@ type BookData = {
   spine: string;
   accent: string;
   text: string;
+  glow: string;
   image?: string;
 };
 
 const books: BookData[] = [
   {
+    slug: "atomic-habits",
     title: "Atomic Habits",
     author: "James Clear",
     tagline: "Small habits. Big change.",
@@ -51,8 +58,10 @@ const books: BookData[] = [
     spine: "linear-gradient(90deg, #0a1a1c, #1f3a3d 50%, #0a1a1c)",
     accent: "#f2b84b",
     text: "#f6f1e7",
+    glow: "rgba(242,184,75,0.38)",
   },
   {
+    slug: "the-alchemist",
     title: "The Alchemist",
     author: "Paulo Coelho",
     tagline: "A journey across the desert",
@@ -62,8 +71,10 @@ const books: BookData[] = [
     spine: "linear-gradient(90deg, #0a1128, #20305b 50%, #0a1128)",
     accent: "#e2b65c",
     text: "#f3e6c4",
+    glow: "rgba(70,110,210,0.4)",
   },
   {
+    slug: "rich-dad-poor-dad",
     title: "Rich Dad Poor Dad",
     author: "Robert T. Kiyosaki",
     tagline: "Lessons on money",
@@ -73,8 +84,10 @@ const books: BookData[] = [
     spine: "linear-gradient(90deg, #0c3f27, #1f6b43 50%, #0c3f27)",
     accent: "#e8d28a",
     text: "#f6f1e7",
+    glow: "rgba(40,170,100,0.36)",
   },
   {
+    slug: "deep-work",
     title: "Deep Work",
     author: "Cal Newport",
     tagline: "Rules for focused success",
@@ -84,8 +97,10 @@ const books: BookData[] = [
     spine: "linear-gradient(90deg, #b9ab8a, #e6dcc3 50%, #b9ab8a)",
     accent: "#c0392b",
     text: "#1c1c1c",
+    glow: "rgba(192,57,43,0.34)",
   },
   {
+    slug: "the-psychology-of-money",
     title: "The Psychology of Money",
     author: "Morgan Housel",
     tagline: "Timeless lessons on wealth",
@@ -95,6 +110,7 @@ const books: BookData[] = [
     spine: "linear-gradient(90deg, #22070f, #4a1424 50%, #22070f)",
     accent: "#f0c987",
     text: "#faf0e1",
+    glow: "rgba(240,201,135,0.36)",
   },
 ];
 
@@ -140,10 +156,18 @@ function Sparkles() {
   );
 }
 
-function OrbitRing({ orbit }: { orbit: MotionValue<number> }) {
-  const dotX = useTransform(orbit, (o) => {
+function OrbitRing({
+  orbit,
+  spread,
+}: {
+  orbit: MotionValue<number>;
+  spread: MotionValue<number>;
+}) {
+  const width = useTransform(spread, (s) => ORBIT_X * 2 * s);
+  const left = useTransform(spread, (s) => -ORBIT_X * s);
+  const dotX = useTransform([orbit, spread], ([o, s]: number[]) => {
     const a = ((0.5 - o) * 2 * Math.PI) / COUNT;
-    return Math.sin(a) * ORBIT_X;
+    return Math.sin(a) * ORBIT_X * s;
   });
   const dotY = useTransform(orbit, (o) => {
     const a = ((0.5 - o) * 2 * Math.PI) / COUNT;
@@ -151,39 +175,35 @@ function OrbitRing({ orbit }: { orbit: MotionValue<number> }) {
   });
 
   return (
-    <div
+    <motion.div
       aria-hidden
       className="absolute"
       style={{
-        left: -ORBIT_X,
-        top: BOOK_H / 2 - ORBIT_Z,
-        width: ORBIT_X * 2,
+        left,
+        top: BOOK_H / 2 + 2 - ORBIT_Z,
+        width,
         height: ORBIT_Z * 2,
-        transform: `translateZ(${-ORBIT_Z}px) rotateX(90deg)`,
+        z: -ORBIT_Z,
+        rotateX: 90,
       }}
     >
       <div
-        className="absolute inset-0 rounded-full border border-gold/40"
-        style={{ boxShadow: "0 0 40px rgba(226,182,92,0.18)" }}
+        className="absolute inset-0 rounded-full border border-gold/45"
+        style={{ boxShadow: "0 0 50px rgba(226,182,92,0.22)" }}
       />
-      <div className="absolute inset-[10%] rounded-full border border-dashed border-gold/25" />
+      <div className="absolute inset-[9%] rounded-full border border-dashed border-gold/30" />
       <div
-        className="absolute inset-[22%] rounded-full"
+        className="absolute inset-[14%] rounded-full"
         style={{
           background:
-            "radial-gradient(circle, rgba(226,182,92,0.16), transparent 70%)",
+            "radial-gradient(circle, rgba(226,182,92,0.2), transparent 70%)",
         }}
       />
       <motion.span
-        className="absolute size-3 rounded-full bg-gold-light shadow-gold-glow"
-        style={{
-          left: ORBIT_X - 6,
-          top: ORBIT_Z - 6,
-          x: dotX,
-          y: dotY,
-        }}
+        className="absolute left-1/2 top-1/2 -ml-1.5 -mt-1.5 size-3 rounded-full bg-gold-light shadow-gold-glow"
+        style={{ x: dotX, y: dotY }}
       />
-    </div>
+    </motion.div>
   );
 }
 
@@ -301,10 +321,7 @@ function CoverArt({ book }: { book: BookData }) {
               </span>
             ))}
           </h3>
-          <div
-            className="mt-5 h-1 w-14"
-            style={{ background: book.accent }}
-          />
+          <div className="mt-5 h-1 w-14" style={{ background: book.accent }} />
           <p className="mt-3 text-sm opacity-70">{book.tagline}</p>
         </div>
       </div>
@@ -398,22 +415,31 @@ type BookItemProps = {
   book: BookData;
   index: number;
   orbit: MotionValue<number>;
+  spread: MotionValue<number>;
+  sway: MotionValue<number>;
   onSelect: (index: number) => void;
 };
 
-function BookItem({ book, index, orbit, onSelect }: BookItemProps) {
+function BookItem({ book, index, orbit, spread, sway, onSelect }: BookItemProps) {
   const theta = useTransform(
     orbit,
     (o) => ((index - o) * 2 * Math.PI) / COUNT
   );
-  const x = useTransform(theta, (t) => Math.sin(t) * ORBIT_X);
+  const x = useTransform(
+    [theta, spread],
+    ([t, s]: number[]) => Math.sin(t) * ORBIT_X * s
+  );
   const z = useTransform(theta, (t) => (Math.cos(t) - 1) * ORBIT_Z);
-  const rotateY = useTransform(theta, (t) => 14 - Math.sin(t) * 34);
+  const rotateY = useTransform(
+    [theta, sway],
+    ([t, w]: number[]) =>
+      -Math.sin(t) * TURN + w * ((Math.cos(t) + 1) / 2)
+  );
   const scale = useTransform(
     theta,
-    (t) => 0.78 + 0.22 * ((Math.cos(t) + 1) / 2)
+    (t) => 0.72 + 0.28 * ((Math.cos(t) + 1) / 2)
   );
-  const dim = useTransform(theta, (t) => ((1 - Math.cos(t)) / 2) * 0.55);
+  const dim = useTransform(theta, (t) => ((1 - Math.cos(t)) / 2) * 0.5);
 
   return (
     <motion.div
@@ -435,12 +461,12 @@ function BookItem({ book, index, orbit, onSelect }: BookItemProps) {
         aria-hidden
         style={{
           position: "absolute",
-          left: -40,
-          top: BOOK_H - (BOOK_D + 90) / 2 - 1,
-          width: BOOK_W + 80,
-          height: BOOK_D + 90,
+          left: -50,
+          top: BOOK_H - (BOOK_D + 110) / 2 - 1,
+          width: BOOK_W + 100,
+          height: BOOK_D + 110,
           background:
-            "radial-gradient(ellipse at center, rgba(0,0,0,0.6), transparent 70%)",
+            "radial-gradient(ellipse at center, rgba(0,0,0,0.65), transparent 70%)",
           transform: "rotateX(90deg)",
         }}
       />
@@ -457,7 +483,7 @@ function BookItem({ book, index, orbit, onSelect }: BookItemProps) {
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.12) 50%, transparent 65%)",
+              "linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.14) 50%, transparent 65%)",
           }}
         />
         <Shade opacity={dim} />
@@ -537,12 +563,35 @@ function BookItem({ book, index, orbit, onSelect }: BookItemProps) {
 
 export function BookOrbit() {
   const reduce = useReducedMotion();
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
   const [step, setStep] = useState(0);
   const [hovered, setHovered] = useState(false);
   const target = useMotionValue(0);
+  const spread = useMotionValue(1);
+  const sway = useMotionValue(0);
   const orbit = useSpring(target, { stiffness: 38, damping: 13, mass: 1.2 });
   const active = ((step % COUNT) + COUNT) % COUNT;
   const playing = !reduce && !hovered;
+
+  useLayoutEffect(() => {
+    const el = frameRef.current;
+    if (!el) return;
+    const update = () => {
+      const w = el.clientWidth;
+      const b = Math.min(1.12, Math.max(0.58, w / 780));
+      const s = Math.min(
+        1,
+        Math.max(0.5, (w / b / 2 - EDGE) / (ORBIT_X * 0.95))
+      );
+      setScale(b);
+      spread.set(s);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [spread]);
 
   useEffect(() => {
     target.set(step);
@@ -553,6 +602,17 @@ export function BookOrbit() {
     const id = setTimeout(() => setStep((s) => s + 1), AUTO_MS);
     return () => clearTimeout(id);
   }, [step, playing]);
+
+  useEffect(() => {
+    if (reduce) return;
+    const controls = animate(sway, [-7, 7], {
+      duration: 6,
+      repeat: Infinity,
+      repeatType: "mirror",
+      ease: "easeInOut",
+    });
+    return () => controls.stop();
+  }, [sway, reduce]);
 
   function go(index: number) {
     const diff = (((index - active) % COUNT) + COUNT) % COUNT;
@@ -565,47 +625,88 @@ export function BookOrbit() {
 
   return (
     <div
-      className="relative mx-auto w-full max-w-[760px]"
+      ref={frameRef}
+      className="relative mx-auto w-full max-w-[920px] outline-none"
+      tabIndex={0}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowRight") setStep((s) => s + 1);
+        if (event.key === "ArrowLeft") setStep((s) => s - 1);
+      }}
     >
-      <div className="relative h-[430px] w-full overflow-hidden sm:h-[520px] lg:h-[620px]">
+      <motion.div
+        className="relative w-full touch-pan-y"
+        style={{ height: STAGE_H * scale }}
+        onPanEnd={(_, info) => {
+          if (info.offset.x < -50) setStep((s) => s + 1);
+          else if (info.offset.x > 50) setStep((s) => s - 1);
+        }}
+      >
         <div
-          className="absolute left-1/2 top-0 origin-top -translate-x-1/2 scale-[0.55] sm:scale-[0.75] lg:scale-100"
-          style={{ width: STAGE_W, height: STAGE_H }}
+          className="absolute left-1/2 top-0"
+          style={{
+            width: STAGE_W,
+            height: STAGE_H,
+            marginLeft: -STAGE_W / 2,
+            transformOrigin: "top center",
+            transform: `scale(${scale})`,
+          }}
         >
+          <div
+            aria-hidden
+            className="pointer-events-none absolute left-1/2 top-[46%] size-[620px] -translate-x-1/2 -translate-y-1/2"
+          >
+            {books.map((book, i) => (
+              <motion.div
+                key={book.slug}
+                className="absolute inset-0 rounded-full"
+                style={{
+                  background: `radial-gradient(circle, ${book.glow}, transparent 66%)`,
+                }}
+                initial={false}
+                animate={{ opacity: i === active ? 1 : 0 }}
+                transition={{ duration: 0.9 }}
+              />
+            ))}
+          </div>
+
           <Sparkles />
+
           <div
             className="absolute inset-0"
-            style={{ perspective: 1700, perspectiveOrigin: "50% 40%" }}
+            style={{ perspective: 1700, perspectiveOrigin: "50% 36%" }}
           >
             <div
               className="absolute"
               style={{
                 left: STAGE_W / 2,
-                top: STAGE_H / 2 - 20,
+                top: STAGE_H / 2 - 24,
                 width: 0,
                 height: 0,
                 transformStyle: "preserve-3d",
+                transform: "rotateX(-9deg)",
               }}
             >
-              <OrbitRing orbit={orbit} />
+              <OrbitRing orbit={orbit} spread={spread} />
               {books.map((book, i) => (
                 <BookItem
-                  key={book.title}
+                  key={book.slug}
                   book={book}
                   index={i}
                   orbit={orbit}
+                  spread={spread}
+                  sway={sway}
                   onSelect={go}
                 />
               ))}
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       <div className="mt-2 flex flex-col items-center gap-4 text-center">
-        <div className="relative h-14 w-full">
+        <div className="relative h-24 w-full">
           <AnimatePresence mode="wait">
             <motion.div
               key={active}
@@ -613,10 +714,17 @@ export function BookOrbit() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.35, ease: "easeOut" }}
-              className="absolute inset-0"
+              className="absolute inset-0 flex flex-col items-center"
             >
-              <p className="font-serif text-xl">{current.title}</p>
+              <p className="font-serif text-2xl">{current.title}</p>
               <p className="text-sm text-muted-foreground">{current.author}</p>
+              <Link
+                href={`/books/${current.slug}`}
+                className="mt-2 inline-flex items-center gap-1 text-sm text-gold hover:underline"
+              >
+                View details
+                <FiArrowRight />
+              </Link>
             </motion.div>
           </AnimatePresence>
         </div>
@@ -634,7 +742,7 @@ export function BookOrbit() {
           <div className="flex items-center gap-2">
             {books.map((book, i) => (
               <button
-                key={book.title}
+                key={book.slug}
                 type="button"
                 aria-label={`Show ${book.title}`}
                 aria-current={i === active}
@@ -665,7 +773,10 @@ export function BookOrbit() {
             className="h-full origin-left bg-gold"
             initial={{ scaleX: 0 }}
             animate={{ scaleX: playing ? 1 : 0 }}
-            transition={{ duration: playing ? AUTO_MS / 1000 : 0, ease: "linear" }}
+            transition={{
+              duration: playing ? AUTO_MS / 1000 : 0,
+              ease: "linear",
+            }}
           />
         </div>
       </div>

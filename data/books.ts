@@ -7,12 +7,11 @@ export const featuredBooks: Book[] = [
     title: "Atomic Habits",
     author: "James Clear",
     price: 18,
-    oldPrice: 24,
     rating: 4.9,
-    badge: "Bestseller",
     cover: "linear-gradient(145deg, #1f3a3d, #0f2124)",
     accent: "#f2b84b",
     text: "#f6f1e7",
+    image: "/books/atomic-habits.jpg",
   },
   {
     id: "2",

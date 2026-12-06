@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FiFacebook, FiInstagram, FiTwitter } from "react-icons/fi";
-
+import { CopyrightYear } from "./copyright-year";
 const columns = [
   {
     title: "Shop",
@@ -45,7 +45,8 @@ export function Footer() {
               Readify
             </Link>
             <p className="mt-4 max-w-sm text-sm text-muted-foreground">
-              Carefully chosen books, delivered to your door and wrapped like gifts.
+              Carefully chosen books, delivered to your door and wrapped like
+              gifts.
             </p>
             <div className="mt-6 flex max-w-sm gap-2">
               <input
@@ -82,7 +83,9 @@ export function Footer() {
         <hr className="divider-gold my-10" />
 
         <div className="flex flex-col items-center justify-between gap-4 text-sm text-muted-foreground md:flex-row">
-          <p>© {new Date().getFullYear()} Readify. All rights reserved.</p>
+          <p>
+            © <CopyrightYear /> Readify. All rights reserved.
+          </p>
           <div className="flex gap-2">
             {socials.map(({ href, label, icon: Icon }) => (
               <a

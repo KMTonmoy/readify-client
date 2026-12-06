@@ -1,19 +1,10 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 import type { Book } from "@/types/book";
 
-export function BookCover({ book }: { book: Book }) {
-  if (book.image) {
-    return (
-      <Image
-        src={book.image}
-        alt={book.title}
-        fill
-        sizes="(min-width: 1024px) 22vw, 45vw"
-        className="object-cover"
-      />
-    );
-  }
-
+function DesignedCover({ book }: { book: Book }) {
   return (
     <div
       className="relative flex size-full flex-col justify-between overflow-hidden p-6"
@@ -22,7 +13,8 @@ export function BookCover({ book }: { book: Book }) {
       <div
         className="absolute inset-0"
         style={{
-          background: "linear-gradient(90deg, rgba(0,0,0,0.45), transparent 10%)",
+          background:
+            "linear-gradient(90deg, rgba(0,0,0,0.45), transparent 10%)",
         }}
       />
       <div
@@ -44,4 +36,24 @@ export function BookCover({ book }: { book: Book }) {
       </div>
     </div>
   );
+}
+
+export function BookCover({ book }: { book: Book }) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const showImage = Boolean(book.image) && failedSrc !== book.image;
+
+  if (showImage && book.image) {
+    return (
+      <Image
+        src={book.image}
+        alt={book.title}
+        fill
+        sizes="(min-width: 1024px) 22vw, 45vw"
+        className="object-cover"
+        onError={() => setFailedSrc(book.image ?? null)}
+      />
+    );
+  }
+
+  return <DesignedCover book={book} />;
 }

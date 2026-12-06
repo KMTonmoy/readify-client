@@ -12,3 +12,14 @@ export type Book = {
   text: string;
   image?: string;
 };
+
+export type BookDetails = {
+  description: string;
+  highlights: string[];
+  category: { slug: string; label: string };
+  language: string;
+  firstPublished: number;
+  pages?: number;
+  publisher?: string;
+  isbn?: string;
+};

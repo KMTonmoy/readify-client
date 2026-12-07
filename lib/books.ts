@@ -38,7 +38,7 @@ export function getRelatedBooks(slug: string, limit = 4): Book[] {
   const category = bookDetails[slug]?.category.slug;
   const others = featuredBooks.filter((book) => book.slug !== slug);
   const same = others.filter(
-    (book) => bookDetails[book.slug]?.category.slug === category
+    (book) => bookDetails[book.slug]?.category.slug === category,
   );
   const rest = others.filter((book) => !same.includes(book));
   return [...same, ...rest].slice(0, limit);
@@ -61,8 +61,16 @@ export function getCategories(): CategoryOption[] {
 
   return [...map.values()];
 }
-
-export function queryBooks({ q, category, sort = "featured" }: BookQuery): Book[] {
+export function getSuggestedBooks(excludeSlugs: string[], limit = 4): Book[] {
+  return featuredBooks
+    .filter((book) => !excludeSlugs.includes(book.slug))
+    .slice(0, limit);
+}
+export function queryBooks({
+  q,
+  category,
+  sort = "featured",
+}: BookQuery): Book[] {
   const needle = q?.trim().toLowerCase() ?? "";
 
   const filtered = featuredBooks.filter((book) => {
@@ -84,7 +92,7 @@ export function queryBooks({ q, category, sort = "featured" }: BookQuery): Book[
       return [...filtered].sort((a, b) => b.price - a.price);
     case "rating":
       return [...filtered].sort(
-        (a, b) => b.rating - a.rating || a.title.localeCompare(b.title)
+        (a, b) => b.rating - a.rating || a.title.localeCompare(b.title),
       );
     default:
       return filtered;

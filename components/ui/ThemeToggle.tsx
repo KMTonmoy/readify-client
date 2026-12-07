@@ -2,7 +2,7 @@
 
 import { useTheme } from "next-themes";
 import { FiSun, FiMoon, FiMonitor } from "react-icons/fi";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,11 +21,12 @@ export function ThemeToggle() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger >
-        <Button variant="ghost" size="icon" aria-label="Change theme">
-          <FiSun className="size-5 dark:hidden" />
-          <FiMoon className="hidden size-5 dark:block" />
-        </Button>
+      <DropdownMenuTrigger
+        aria-label="Change theme"
+        className={buttonVariants({ variant: "ghost", size: "icon" })}
+      >
+        <FiSun className="size-5 dark:hidden" />
+        <FiMoon className="hidden size-5 dark:block" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {options.map(({ value, label, icon: Icon }) => (

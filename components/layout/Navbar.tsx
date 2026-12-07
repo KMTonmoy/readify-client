@@ -4,11 +4,22 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { FiArrowRight, FiMenu, FiShoppingBag, FiX } from "react-icons/fi";
+import {
+  FiArrowRight,
+  FiMenu,
+  FiShoppingBag,
+  FiUser,
+  FiX,
+} from "react-icons/fi";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "../ui/ThemeToggle";
 import { cn } from "@/lib/utils";
 import { SearchBar } from "./navbar-search";
+import { AuthModal } from "../auth/auth-modal";
+
+import type { AuthMode } from "@/types/auth.types";
+import { UserMenu } from "../providers/user-menu";
+import { useAuth } from "../providers/auth-provider";
 
 const links = [
   { href: "/", label: "Home" },
@@ -34,17 +45,26 @@ const spring = { type: "spring", stiffness: 420, damping: 36 } as const;
 
 export function Navbar({ cartCount = 0 }: NavbarProps) {
   const pathname = usePathname();
+  const { user, submitAuth, socialAuth } = useAuth();
   const scrolled = useSyncExternalStore(
     subscribeScroll,
     getScrolled,
     getServerScrolled,
   );
   const [menuOpen, setMenuOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [prevPathname, setPrevPathname] = useState(pathname);
 
   if (prevPathname !== pathname) {
     setPrevPathname(pathname);
     setMenuOpen(false);
+  }
+
+  function openAuth(mode: AuthMode) {
+    setMenuOpen(false);
+    setAuthMode(mode);
+    setAuthOpen(true);
   }
 
   function isActive(href: string) {
@@ -119,6 +139,22 @@ export function Navbar({ cartCount = 0 }: NavbarProps) {
           <div className="flex items-center gap-1 justify-self-end">
             <ThemeToggle />
 
+            {user ? (
+              <UserMenu />
+            ) : (
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Sign in or register"
+                aria-haspopup="dialog"
+                aria-expanded={authOpen}
+                onClick={() => openAuth("login")}
+                className="hover:text-gold"
+              >
+                <FiUser className="size-5" />
+              </Button>
+            )}
+
             <Button variant="ghost" size="icon" asChild className="relative">
               <Link href="/cart" aria-label={`Cart, ${cartCount} items`}>
                 <FiShoppingBag className="size-5" />
@@ -184,6 +220,28 @@ export function Navbar({ cartCount = 0 }: NavbarProps) {
                     </motion.div>
                   );
                 })}
+
+                <motion.div
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.05 * links.length, duration: 0.3 }}
+                  className="mt-2 grid grid-cols-2 gap-3"
+                >
+                  <button
+                    type="button"
+                    onClick={() => openAuth("login")}
+                    className="btn-outline"
+                  >
+                    Login
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openAuth("register")}
+                    className="btn-gold"
+                  >
+                    Register
+                  </button>
+                </motion.div>
               </div>
             </motion.nav>
           )}
@@ -209,6 +267,15 @@ export function Navbar({ cartCount = 0 }: NavbarProps) {
           )}
         />
       </div>
+
+      <AuthModal
+        open={authOpen}
+        mode={authMode}
+        onModeChange={setAuthMode}
+        onClose={() => setAuthOpen(false)}
+        onSubmit={submitAuth}
+        onSocialLogin={socialAuth}
+      />
     </header>
   );
 }

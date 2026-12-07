@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { FiSearch } from "react-icons/fi";
- 
+
 import { getCategories, parseSort, queryBooks } from "@/lib/books";
 import { Reveal } from "./reveal";
 import { BookCard } from "./book-card";
-import { CatalogFilters } from "@/components/Home/Books/catalog-filters";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -23,12 +22,9 @@ export async function Catalog({ searchParams }: CatalogProps) {
   const sort = parseSort(first(params.sort));
 
   const books = queryBooks({ q, category, sort });
-  const categories = getCategories();
 
   return (
     <>
-      <CatalogFilters categories={categories} total={books.length} />
-
       {books.length > 0 ? (
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {books.map((book, i) => (

@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import type { ReactNode } from "react";
@@ -23,7 +24,9 @@ import {
 } from "firebase/auth";
 import type { User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { syncUser } from "@/lib/auth-api";
 import type {
+  Role,
   SocialHandler,
   SocialProvider,
   SubmitHandler,
@@ -36,9 +39,14 @@ export type AuthUser = {
   photoURL: string;
 };
 
+export type RoleStatus = "idle" | "loading" | "ready" | "error";
+
 type AuthContextValue = {
   user: AuthUser | null;
   loading: boolean;
+  role: Role | null;
+  roleStatus: RoleStatus;
+  refreshRole: () => Promise<void>;
   createUser: (name: string, email: string, password: string) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
@@ -107,18 +115,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
+  const [role, setRole] = useState<Role | null>(null);
+  const [roleStatus, setRoleStatus] = useState<RoleStatus>("idle");
+  const registering = useRef(false);
+
+  const saveToDatabase = useCallback(async (current: User, name?: string) => {
+    setRoleStatus("loading");
+    try {
+      const result = await syncUser(current, name);
+      if (auth.currentUser?.uid !== current.uid) return;
+      setRole(result?.user.role ?? "user");
+      setRoleStatus("ready");
+    } catch (error) {
+      console.error("Could not sync user with the server:", error);
+      if (auth.currentUser?.uid !== current.uid) return;
+      setRoleStatus("error");
+    }
+  }, []);
 
   useEffect(
     () =>
       onAuthStateChanged(auth, (current) => {
         setUser(toAuthUser(current));
         setLoading(false);
+
+        if (!current) {
+          setRole(null);
+          setRoleStatus("idle");
+          return;
+        }
+        if (registering.current) return;
+        void saveToDatabase(current);
       }),
-    [],
+    [saveToDatabase],
   );
+
+  const refreshRole = useCallback(async () => {
+    if (auth.currentUser) await saveToDatabase(auth.currentUser);
+  }, [saveToDatabase]);
 
   const createUser = useCallback(
     async (name: string, email: string, password: string) => {
+      registering.current = true;
       try {
         const { user: created } = await createUserWithEmailAndPassword(
           auth,
@@ -126,9 +164,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           password,
         );
         await updateProfile(created, { displayName: name });
-        await created.getIdToken(true);
         setUser(toAuthUser(created));
-        router.push('/');
+        await saveToDatabase(created, name);
+        router.push("/");
+      } catch (error) {
+        throw toFriendly(error);
+      } finally {
+        registering.current = false;
+      }
+    },
+    [router, saveToDatabase],
+  );
+
+  const signIn = useCallback(
+    async (email: string, password: string) => {
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        router.push("/");
       } catch (error) {
         throw toFriendly(error);
       }
@@ -136,30 +188,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [router],
   );
 
-  const signIn = useCallback(async (email: string, password: string) => {
-    try {
-      await signInWithEmailAndPassword(
-        auth,
-        email,
-        password,
-      );
-      router.push('/');
-    } catch (error) {
-      throw toFriendly(error);
-    }
-  }, [router]);
-
-  const signInWithSocial = useCallback(async (provider: SocialProvider) => {
-    try {
-      await signInWithPopup(
-        auth,
-        createProvider(provider),
-      );
-      router.push('/');
-    } catch (error) {
-      throw toFriendly(error);
-    }
-  }, [router]);
+  const signInWithSocial = useCallback(
+    async (provider: SocialProvider) => {
+      try {
+        await signInWithPopup(auth, createProvider(provider));
+        router.push("/");
+      } catch (error) {
+        throw toFriendly(error);
+      }
+    },
+    [router],
+  );
 
   const signInWithGoogle = useCallback(
     () => signInWithSocial("google"),
@@ -174,7 +213,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logOut = useCallback(async () => {
     try {
       await signOut(auth);
-      router.push('/');
+      router.push("/");
     } catch (error) {
       throw toFriendly(error);
     }
@@ -213,6 +252,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       loading,
+      role,
+      roleStatus,
+      refreshRole,
       createUser,
       signIn,
       signInWithGoogle,
@@ -225,6 +267,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [
       user,
       loading,
+      role,
+      roleStatus,
+      refreshRole,
       createUser,
       signIn,
       signInWithGoogle,

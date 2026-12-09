@@ -2,7 +2,6 @@
 
 import { AnimatePresence } from "framer-motion";
 import { CartSkeleton } from "./cart-skeleton";
-import { useCart } from "../providers/cart-provider";
 import { EmptyCart } from "./empty-cart";
 import { CartSuggestions } from "./cart-suggestions";
 import { CartHero } from "./cart-hero";
@@ -11,7 +10,7 @@ import { CartItem } from "./cart-item";
 import { GiftOption } from "./gift-option";
 import { OrderSummary } from "./order-summary";
 import { MobileCheckoutBar } from "./mobile-checkout-bar";
- 
+import { useCart } from "@/providers/cart-provider";
 
 export function CartView() {
   const { hydrated, lines, count, totals, clear } = useCart();
@@ -22,7 +21,10 @@ export function CartView() {
     return (
       <>
         <EmptyCart />
-        <CartSuggestions eyebrow="Popular picks" title="Start your collection" />
+        <CartSuggestions
+          eyebrow="Popular picks"
+          title="Start your collection"
+        />
       </>
     );
   }

@@ -18,8 +18,8 @@ import { SearchBar } from "./navbar-search";
 import { AuthModal } from "../auth/auth-modal";
 
 import type { AuthMode } from "@/types/auth.types";
-import { UserMenu } from "../providers/user-menu";
-import { useAuth } from "../providers/auth-provider";
+import { useAuth } from "@/providers/auth-provider";
+import { UserMenu } from "@/providers/user-menu";
 
 const links = [
   { href: "/", label: "Home" },

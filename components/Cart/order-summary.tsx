@@ -6,7 +6,7 @@ import { FiArrowRight, FiLock, FiRefreshCw, FiTruck } from "react-icons/fi";
  
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { useCart } from "../providers/cart-provider";
+import { useCart } from "../../app/providers/cart-provider";
 import { AnimatedPrice } from "./animated-price";
 import { PromoCode } from "./promo-code";
 

@@ -5,7 +5,7 @@ import { FiGift } from "react-icons/fi";
 import { GIFT_NOTE_LIMIT, GIFT_WRAP_PRICE } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { useCart } from "../providers/cart-provider";
+import { useCart } from "../../app/providers/cart-provider";
 
 export function GiftOption() {
   const { giftWrap, giftNote, setGiftWrap, setGiftNote } = useCart();

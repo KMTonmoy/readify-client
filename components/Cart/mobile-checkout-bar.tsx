@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { FiArrowRight } from "react-icons/fi";
 import { AnimatedPrice } from "./animated-price";
-import { useCart } from "../providers/cart-provider";
- 
+import { useCart } from "@/providers/cart-provider";
 
 export function MobileCheckoutBar() {
   const { totals, count } = useCart();

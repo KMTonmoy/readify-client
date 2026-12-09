@@ -4,7 +4,7 @@ import { getSuggestedBooks } from "@/lib/books";
 import { SectionHeading } from "../Home/section-heading";
 import { Reveal } from "../Home/Books/reveal";
 import { BookCard } from "../Home/Books/book-card";
-import { useCart } from "../providers/cart-provider";
+import { useCart } from "../../app/providers/cart-provider";
 
 type CartSuggestionsProps = {
   eyebrow: string;

@@ -27,3 +27,4 @@ export type AuthModalProps = {
   onSubmit?: SubmitHandler;
   onSocialLogin?: SocialHandler;
 };
+export type Role = "user" | "admin";

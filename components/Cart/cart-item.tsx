@@ -8,7 +8,7 @@ import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { MAX_QTY } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import type { CartLine } from "@/types/cart";
-import { useCart } from "../providers/cart-provider";
+import { useCart } from "../../app/providers/cart-provider";
 import { BookCover } from "../Home/Books/book-cover";
 import { AnimatedPrice } from "./animated-price";
 

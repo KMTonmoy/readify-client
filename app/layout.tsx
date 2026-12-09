@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Inter } from "next/font/google";
-import { ThemeProvider } from "@/components/providers/theme-provider";
-import "./globals.css";
+ import "./globals.css";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
-import { AuthProvider } from "@/components/providers/auth-provider";
-import { ScrollToTop } from "@/components/ui/scroll-to-top";
+ import { ScrollToTop } from "@/components/ui/scroll-to-top";
+import { ThemeProvider } from "@/providers/theme-provider";
+import { AuthProvider } from "@/providers/auth-provider";
 
 const serif = Playfair_Display({
   variable: "--font-serif-display",

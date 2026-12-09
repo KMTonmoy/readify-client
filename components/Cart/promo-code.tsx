@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { FiCheck, FiTag, FiX } from "react-icons/fi";
-import { useCart } from "../providers/cart-provider";
+import { useCart } from "../../app/providers/cart-provider";
  
 export function PromoCode() {
   const { promo, applyPromo, removePromo } = useCart();

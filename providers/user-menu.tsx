@@ -9,9 +9,10 @@ import {
   FiShoppingBag,
   FiTruck,
   FiChevronRight,
+  FiGrid,
 } from "react-icons/fi";
 import { useAuth } from "./auth-provider";
-
+  
 const menuItems = [
   { href: "/profile", label: "Profile", icon: FiUser },
   { href: "/orders", label: "My Orders", icon: FiShoppingBag },
@@ -19,7 +20,7 @@ const menuItems = [
 ];
 
 export function UserMenu() {
-  const { user, logOut } = useAuth();
+  const { user, role, logOut } = useAuth();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -46,6 +47,11 @@ export function UserMenu() {
 
   const label = user.name || user.email;
   const initial = (label || "?").charAt(0).toUpperCase();
+  const isAdmin = role === "admin";
+
+  const items = isAdmin
+    ? [{ href: "/admin/dashboard", label: "Dashboard", icon: FiGrid }, ...menuItems]
+    : menuItems;
 
   return (
     <div ref={rootRef} className="relative">
@@ -100,11 +106,16 @@ export function UserMenu() {
                 <p className="truncate text-xs text-muted-foreground">
                   {user.email}
                 </p>
+                {isAdmin && (
+                  <p className="mt-1 inline-block rounded-full bg-gold/15 px-2 py-0.5 text-[10px] uppercase tracking-wider text-gold">
+                    Admin
+                  </p>
+                )}
               </div>
             </div>
 
             <div className="border-t border-gold/15 p-2">
-              {menuItems.map((item) => {
+              {items.map((item) => {
                 const Icon = item.icon;
                 return (
                   <Link

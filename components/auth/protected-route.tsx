@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { FiAlertTriangle, FiLock, FiRefreshCw } from "react-icons/fi";
-import { useAuth } from "@/components/auth/auth-provider";
+import { useAuth } from "@/providers/auth-provider";
 import { useRole } from "@/hooks/use-role";
 import type { Role } from "@/types/auth.types";
 

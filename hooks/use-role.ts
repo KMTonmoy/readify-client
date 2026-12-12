@@ -1,6 +1,6 @@
 "use client";
 
-import { useAuth } from "@/components/auth/auth-provider";
+import { useAuth } from "@/providers/auth-provider";
 
 export function useRole() {
   const { user, role, roleStatus, loading, refreshRole } = useAuth();

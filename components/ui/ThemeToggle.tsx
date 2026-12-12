@@ -1,45 +1,37 @@
 "use client";
 
-import { useTheme } from "next-themes";
-import { FiSun, FiMoon, FiMonitor } from "react-icons/fi";
-import { buttonVariants } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { useSyncExternalStore } from "react";
+import { FiMoon, FiSun } from "react-icons/fi";
+import { Button } from "@/components/ui/button";
+import { useTheme } from "@/providers/theme-provider";
 
-const options = [
-  { value: "light", label: "Light", icon: FiSun },
-  { value: "dark", label: "Dark", icon: FiMoon },
-  { value: "system", label: "System", icon: FiMonitor },
-];
+const subscribeNoop = () => () => {};
+const getClient = () => true;
+const getServer = () => false;
 
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
+  const mounted = useSyncExternalStore(subscribeNoop, getClient, getServer);
+
+  const isDark = resolvedTheme === "dark";
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label="Change theme"
-        className={buttonVariants({ variant: "ghost", size: "icon" })}
-      >
-        <FiSun className="size-5 dark:hidden" />
-        <FiMoon className="hidden size-5 dark:block" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {options.map(({ value, label, icon: Icon }) => (
-          <DropdownMenuItem
-            key={value}
-            onClick={() => setTheme(value)}
-            className={theme === value ? "text-gold" : ""}
-          >
-            <Icon className="size-4" />
-            {label}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      className="hover:text-gold"
+    >
+      {mounted ? (
+        isDark ? (
+          <FiSun className="size-5" />
+        ) : (
+          <FiMoon className="size-5" />
+        )
+      ) : (
+        <span aria-hidden className="size-5" />
+      )}
+    </Button>
   );
 }

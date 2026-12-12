@@ -15,11 +15,10 @@ import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "../ui/ThemeToggle";
 import { cn } from "@/lib/utils";
 import { SearchBar } from "./navbar-search";
-import { AuthModal } from "../auth/auth-modal";
-
-import type { AuthMode } from "@/types/auth.types";
+import { AuthModal } from "@/components/auth/auth-modal";
 import { useAuth } from "@/providers/auth-provider";
 import { UserMenu } from "@/providers/user-menu";
+import type { AuthMode } from "@/types/auth.types";
 
 const links = [
   { href: "/", label: "Home" },
@@ -45,7 +44,7 @@ const spring = { type: "spring", stiffness: 420, damping: 36 } as const;
 
 export function Navbar({ cartCount = 0 }: NavbarProps) {
   const pathname = usePathname();
-  const { user, submitAuth, socialAuth } = useAuth();
+  const { user, loading, submitAuth, socialAuth } = useAuth();
   const scrolled = useSyncExternalStore(
     subscribeScroll,
     getScrolled,
@@ -141,6 +140,8 @@ export function Navbar({ cartCount = 0 }: NavbarProps) {
 
             {user ? (
               <UserMenu />
+            ) : loading ? (
+              <span aria-hidden className="size-10" />
             ) : (
               <Button
                 variant="ghost"
@@ -221,27 +222,29 @@ export function Navbar({ cartCount = 0 }: NavbarProps) {
                   );
                 })}
 
-                <motion.div
-                  initial={{ opacity: 0, x: -12 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.05 * links.length, duration: 0.3 }}
-                  className="mt-2 grid grid-cols-2 gap-3"
-                >
-                  <button
-                    type="button"
-                    onClick={() => openAuth("login")}
-                    className="btn-outline"
+                {!user && !loading && (
+                  <motion.div
+                    initial={{ opacity: 0, x: -12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.05 * links.length, duration: 0.3 }}
+                    className="mt-2 grid grid-cols-2 gap-3"
                   >
-                    Login
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openAuth("register")}
-                    className="btn-gold"
-                  >
-                    Register
-                  </button>
-                </motion.div>
+                    <button
+                      type="button"
+                      onClick={() => openAuth("login")}
+                      className="btn-outline"
+                    >
+                      Login
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openAuth("register")}
+                      className="btn-gold"
+                    >
+                      Register
+                    </button>
+                  </motion.div>
+                )}
               </div>
             </motion.nav>
           )}
@@ -250,10 +253,8 @@ export function Navbar({ cartCount = 0 }: NavbarProps) {
 
       <div
         className={cn(
-          "relative border-b transition-colors duration-500",
-          scrolled
-            ? "border-gold/30 bg-background/95"
-            : "border-gold/20 bg-background/95",
+          "relative border-b bg-background/95 transition-colors duration-500",
+          scrolled ? "border-gold/30" : "border-gold/20",
         )}
       >
         <div className="container-luxe py-3">

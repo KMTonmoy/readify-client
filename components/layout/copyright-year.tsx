@@ -1,7 +1,5 @@
-import { cacheLife } from "next/cache";
+"use client";
 
-export async function CopyrightYear() {
-  "use cache";
-  cacheLife("max");
+export function CopyrightYear() {
   return <>{new Date().getFullYear()}</>;
 }

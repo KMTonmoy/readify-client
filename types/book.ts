@@ -4,13 +4,16 @@ export type Book = {
   title: string;
   author: string;
   price: number;
-  oldPrice?: number;
+  oldPrice?: number | null;
   rating: number;
   badge?: string;
-  cover: string;
-  accent: string;
-  text: string;
+  cover?: string;
+  accent?: string;
+  text?: string;
   image?: string;
+  images?: string[];
+  stock?: number;
+  isActive?: boolean;
 };
 
 export type BookDetails = {

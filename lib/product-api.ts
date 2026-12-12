@@ -18,21 +18,32 @@ export type NewProduct = {
   stock: number;
   rating: number;
   badge: string;
-  cover: string;
-  accent: string;
-  text: string;
-  image: string;
+  cover?: string;
+  accent?: string;
+  text?: string;
+  images: string[];
   isActive: boolean;
+};
+
+export type CreatedProduct = {
+  id: string;
+  slug: string;
+  title: string;
+};
+
+export type ProductErrorDetail = {
+  path: string;
+  message: string;
 };
 
 export class ProductApiError extends Error {
   status: number;
-  details: { path: string; message: string }[];
+  details: ProductErrorDetail[];
 
   constructor(
     message: string,
     status: number,
-    details: { path: string; message: string }[] = [],
+    details: ProductErrorDetail[] = [],
   ) {
     super(message);
     this.name = "ProductApiError";
@@ -41,23 +52,35 @@ export class ProductApiError extends Error {
   }
 }
 
-export async function createProduct(input: NewProduct) {
-  if (!API_URL) throw new ProductApiError("API URL is not configured.", 0);
+export async function createProduct(input: NewProduct): Promise<CreatedProduct> {
+  if (!API_URL) {
+    throw new ProductApiError("API URL is not configured.", 0);
+  }
 
   const user = auth.currentUser;
-  if (!user) throw new ProductApiError("You are not signed in.", 401);
+  if (!user) {
+    throw new ProductApiError("You are not signed in.", 401);
+  }
 
   const token = await user.getIdToken();
 
-  const response = await fetch(`${API_URL}/api/products`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(input),
-    signal: AbortSignal.timeout(10000),
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/api/products`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(input),
+      signal: AbortSignal.timeout(10000),
+    });
+  } catch {
+    throw new ProductApiError(
+      "Could not reach the server. Check that it is running.",
+      0,
+    );
+  }
 
   const json = await response.json().catch(() => ({}));
 
@@ -69,5 +92,5 @@ export async function createProduct(input: NewProduct) {
     );
   }
 
-  return json.data.product as { id: string; slug: string; title: string };
+  return json.data.product as CreatedProduct;
 }
